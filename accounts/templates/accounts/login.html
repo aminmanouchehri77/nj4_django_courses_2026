@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+    <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800&display=swap">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>سونورا | ورود به دنیای موسیقی</title>
+        <!-- CSS -->
+        <style>
+            /* 01 — Fluid design tokens: one composition at every width */
+            :root {
+                color-scheme: dark;
+                font-size: clamp(12px, calc(10px + 0.65vw), 18px);
+                --ink: #f8f5ff;
+                --muted: #c1b8d5;
+                --accent: #c4a4ff;
+                --space: clamp(10px, 3vw, 36px);
+            }
+
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                min-height: 100dvh;
+                display: grid;
+                place-items: center;
+                padding: var(--space);
+                font-family: Estedad, Tahoma, sans-serif;
+                color: var(--ink);
+                background: radial-gradient(ellipse at 10% 10%, #33205b, transparent 55%),
+                            radial-gradient(ellipse at 90% 90%, #192b45, transparent 50%), #090812;
+            }
+
+            /* 02 — A single stacked composition, even on desktop */
+            main {
+                width: min(100%, 38rem);
+                min-width: 0;
+                display: flex;
+                flex-direction: column-reverse;
+                border: 1px solid #ffffff24;
+                border-radius: 1.65rem;
+                background: linear-gradient(145deg, #211b32e8, #100e1ce8);
+                box-shadow: 0 2rem 6rem #0009, inset 0 1px #ffffff18;
+                overflow: hidden;
+                backdrop-filter: blur(24px);
+            }
+
+            .form {
+                min-width: 0;
+                padding: clamp(12px, 4vw, 36px);
+            }
+
+            .brand {
+                color: var(--accent);
+                font-size: 1.25rem;
+                font-weight: 800;
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+            }
+
+            .brand::before {
+                content: '';
+                width: 1.8rem;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: repeating-radial-gradient(circle, #191128 0 2px, #b995ff 3px 4px);
+                box-shadow: 0 0 1rem #a575ff70;
+            }
+
+            h1 {
+                font-size: clamp(18px, 4.7vw, 34px);
+                font-weight: 800;
+                line-height: 1.55;
+                margin: 1rem 0 .4rem;
+                overflow-wrap: anywhere;
+            }
+
+            p {
+                font-size: .92rem;
+                color: var(--muted);
+                line-height: 1.95;
+                margin: .4rem 0;
+                overflow-wrap: anywhere;
+            }
+
+            label {
+                display: block;
+                font-size: .88rem;
+                font-weight: 600;
+                margin: 1.2rem 0 .5rem;
+            }
+
+            input, button {
+                font-family: inherit;
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            input {
+                width: 100%;
+                min-height: 44px;
+                padding: .8rem .5rem;
+                border: 1px solid #ffffff30;
+                border-radius: .85rem;
+                background: #08071065;
+                color: var(--ink);
+                font-size: 1.15rem;
+                text-align: center;
+                direction: ltr;
+                font-variant-numeric: tabular-nums;
+                outline: none;
+                transition: border-color .2s, box-shadow .2s;
+            }
+
+            input:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px #a78bfa28;
+            }
+
+            button {
+                width: 100%;
+                min-height: 44px;
+                padding: .85rem .5rem;
+                margin-top: .65rem;
+                border: 1px solid #ffffff26;
+                border-radius: .85rem;
+                background: linear-gradient(115deg, #6741c9, #9148c8);
+                box-shadow: 0 .5rem 1.8rem #8145e438, inset 0 1px #ffffff35;
+                color: white;
+                font-size: .98rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: filter .2s, transform .2s;
+            }
+
+            button:hover:not(:disabled) { filter: brightness(1.15); }
+            button:active:not(:disabled) { transform: scale(.98); }
+            button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+            button:disabled { opacity: .65; cursor: default; }
+
+            .link {
+                background: transparent;
+                border: 0;
+                box-shadow: none;
+                color: var(--accent);
+                margin-top: .15rem;
+                padding: .4rem;
+                font-size: .85rem;
+            }
+
+            /* 03 — Aurora, glass, orbital rings and animated equalizer */
+            .art {
+                position: relative;
+                isolation: isolate;
+                display: grid;
+                justify-items: center;
+                min-width: 0;
+                overflow: hidden;
+                padding: .7rem .8rem 1.1rem;
+                background: radial-gradient(ellipse at 55% 40%, #6d3eaa 0%, #32204f 40%, #141124 80%);
+                border-bottom: 1px solid #ffffff20;
+            }
+
+            .art::before {
+                content: '';
+                position: absolute;
+                z-index: -1;
+                inset: 12% 9% 22%;
+                border-radius: 50%;
+                border: 1px solid #c8a9ff50;
+                box-shadow: 0 0 0 1rem #b88aff0c, 0 0 0 2rem #b88aff09, 0 0 3rem #8e55ff45;
+                transform: rotate(-18deg);
+            }
+
+            .art svg {
+                display: block;
+                width: min(72%, 18rem);
+                height: auto;
+                filter: drop-shadow(0 1.2rem 1rem #0009);
+                animation: float 6s ease-in-out infinite;
+            }
+
+            .artcopy {
+                text-align: center;
+                font-size: clamp(14px, 3.8vw, 24px);
+                font-weight: 800;
+                line-height: 1.6;
+            }
+
+            .artcopy small {
+                display: block;
+                color: var(--muted);
+                font-size: .75rem;
+                font-weight: 400;
+                margin-top: .25rem;
+            }
+
+            .equalizer {
+                position: absolute;
+                inset-inline-start: .9rem;
+                top: .9rem;
+                display: flex;
+                align-items: center;
+                gap: 3px;
+                height: 1.5rem;
+            }
+
+            .equalizer i {
+                width: 3px;
+                height: 80%;
+                border-radius: 4px;
+                background: #d6bdff;
+                animation: beat .8s ease-in-out infinite alternate;
+                animation-delay: calc(var(--i) * -.16s);
+            }
+
+            .otp {
+                display: grid;
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: clamp(3px, 1.1vw, 9px);
+                direction: ltr;
+            }
+
+            .otp input {
+                padding: .5rem 0;
+                font-size: 1.1rem;
+            }
+
+            .error {
+                color: #ffabb8;
+                min-height: 1.2em;
+                font-size: .8rem;
+                margin-top: .35rem;
+                overflow-wrap: anywhere;
+            }
+
+            .foot {
+                font-size: .73rem;
+                line-height: 1.8;
+                color: var(--muted);
+                margin-top: 1rem;
+                text-align: center;
+            }
+
+            .hide { display: none !important; }
+
+            @keyframes float {
+                50% { transform: translateY(-.35rem) rotate(-2deg); }
+            }
+
+            @keyframes beat {
+                to { transform: scaleY(.25); }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *, *::before, *::after {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <section class="form">
+                <div class="brand">سونورا</div>
+                <div id="phoneStep">
+                    <h1>به دنیای موسیقی خوش آمدید</h1>
+                    <p>برای ورود یا ثبت‌نام، شماره موبایل خود را وارد کنید.</p>
+                    <form id="phoneForm">
+                        <label for="phone">شماره موبایل</label>
+                        <input id="phone" type="tel" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required>
+                        <div class="error" id="phoneError" role="alert">
+                        </div>
+                        <button>دریافت کد ورود ←</button>
+                    </form>
+                </div>
+                <div id="otpStep" class="hide">
+                    <h1>کد ورود را وارد کنید</h1>
+                    <p id="sent">
+                    </p>
+                    <form id="otpForm">
+                        <label id="otpLabel">کد تأیید شش رقمی</label>
+                        <div class="otp" id="digits" role="group" aria-labelledby="otpLabel">
+                        </div>
+                        <div class="error" id="otpError" role="alert">
+                        </div>
+                        <button>تأیید و ورود ←</button>
+                    </form>
+                    <button class="link" id="resend" disabled>
+                    </button>
+                    <button class="link" id="edit">ویرایش شماره موبایل</button>
+                </div>
+                <div id="success" class="hide">
+                    <h1>✓ خوش آمدید!</h1>
+                    <p>ورود آزمایشی موفق بود.</p>
+                    <button id="restart">شروع دوباره</button>
+                </div>
+                <div class="foot">نسخه نمایشی · کد آزمایشی 123456 · بدون ارسال پیامک</div>
+            </section>
+            <section class="art">
+                <div class="equalizer" aria-hidden="true">
+                    <i style="--i: 0"></i>
+                    <i style="--i: 1"></i>
+                    <i style="--i: 2"></i>
+                    <i style="--i: 3"></i>
+                    <i style="--i: 4"></i>
+                    <i style="--i: 5"></i>
+                    <i style="--i: 6"></i>
+                </div>
+                <svg viewBox="0 0 420 400" aria-label="هدفون سه‌بعدی" role="img">
+                    <defs>
+                        <linearGradient id="metal" x2="1" y2="1">
+                            <stop stop-color="#e1caff"/>
+                            <stop offset=".3" stop-color="#925bdf"/>
+                            <stop offset=".65" stop-color="#30204e"/>
+                            <stop offset="1" stop-color="#a56aff"/>
+                        </linearGradient>
+                        <linearGradient id="pad">
+                            <stop stop-color="#151020"/>
+                            <stop offset=".5" stop-color="#49365f"/>
+                            <stop offset="1" stop-color="#100c18"/>
+                        </linearGradient>
+                        <radialGradient id="disc">
+                            <stop stop-color="#a06aff"/>
+                            <stop offset=".22" stop-color="#39224e"/>
+                            <stop offset="1" stop-color="#110e1b"/>
+                        </radialGradient>
+                    </defs>
+                    <g transform="rotate(-17 210 200)">
+                        <ellipse cx="210" cy="210" rx="173" ry="150" fill="url(#disc)" stroke="#9163d5" stroke-opacity=".5"/><!-- grooves -->
+                        <g fill="none" stroke="#a58ac9" opacity=".18">
+                            <ellipse cx="210" cy="210" rx="155" ry="135"/>
+                            <ellipse cx="210" cy="210" rx="143" ry="123"/>
+                            <ellipse cx="210" cy="210" rx="130" ry="111"/>
+                        </g>
+                        <path d="M91 240V177a119 119 0 0 1 238 0v63" fill="none" stroke="#130d23" stroke-width="42" stroke-linecap="round"/>
+                        <path d="M91 240V177a119 119 0 0 1 238 0v63" fill="none" stroke="url(#metal)" stroke-width="29" stroke-linecap="round"/>
+                        <path d="M96 170a114 114 0 0 1 224 -13" fill="none" stroke="#e9cfff" stroke-opacity=".65" stroke-width="3"/>
+                        <rect x="58" y="207" width="83" height="133" rx="38" fill="url(#metal)"/>
+                        <rect x="104" y="211" width="46" height="125" rx="23" fill="url(#pad)"/>
+                        <rect x="279" y="207" width="83" height="133" rx="38" fill="url(#metal)"/>
+                        <rect x="270" y="211" width="46" height="125" rx="23" fill="url(#pad)"/>
+                        <path d="M76 237v67M344 237v67" stroke="#e3baff" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <g fill="#d5b5ff" font-size="35"><text x="30" y="95">♫</text><text x="355" y="140">♪</text>
+                    </g>
+                </svg>
+                <div class="artcopy">هر لحظه، یک ریتم تازه<small>موسیقی تو، دنیای تو</small>
+                </div>
+            </section>
+        </main>
+        <!-- JavaScript -->
+        <script>
+            // DOM helpers and Persian/Arabic digit normalization
+            const $ = id => document.getElementById(id);
+            const normalize = s => s
+                .replace(/[۰-۹]/g, c => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))
+                .replace(/[٠-٩]/g, c => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+
+            let timer, number;
+
+            // Navigation between authentication steps
+            function step(id) {
+                ['phoneStep', 'otpStep', 'success'].forEach(x => {
+                    $(x).classList.toggle('hide', x !== id);
+                });
+            }
+
+            // Resend countdown
+            function countdown() {
+                clearInterval(timer);
+                const end = Date.now() + 60000;
+
+                function tick() {
+                    const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+                    $('resend').disabled = s > 0;
+                    $('resend').textContent = s ? 'ارسال مجدد تا ' + s + ' ثانیه' : 'ارسال مجدد کد';
+                    if (!s) {
+                        clearInterval(timer);
+                    }
+                }
+
+                tick();
+                timer = setInterval(tick, 250);
+            }
+
+            // OTP fields
+            for (let i = 0; i < 6; i++) {
+                const el = document.createElement('input');
+                el.inputMode = 'numeric';
+                el.maxLength = 1;
+                el.setAttribute('aria-label', 'رقم ' + (i + 1));
+                if (!i) {
+                    el.autocomplete = 'one-time-code';
+                }
+                $('digits').append(el);
+
+                el.oninput = () => {
+                    el.value = normalize(el.value).replace(/\D/g, '').slice(0, 1);
+                    if (el.value && el.nextElementSibling) {
+                        el.nextElementSibling.focus();
+                    }
+                };
+
+                el.onkeydown = e => {
+                    if (e.key === 'Backspace' && !el.value && el.previousElementSibling) {
+                        el.previousElementSibling.focus();
+                    }
+                };
+
+                el.onpaste = e => {
+                    e.preventDefault();
+                    const v = normalize(e.clipboardData.getData('text')).replace(/\D/g, '').slice(0, 6);
+                    [...$('digits').children].forEach((n, j) => {
+                        n.value = v[j] || '';
+                    });
+                    $('digits').children[Math.min(v.length, 5)].focus();
+                };
+            }
+
+            function clearDigits() {
+                [...$('digits').children].forEach(n => {
+                    n.value = '';
+                });
+                $('otpError').textContent = '';
+                $('digits').firstChild.focus();
+            }
+
+            // Demo authentication (replace with backend requests in production)
+            $('phoneForm').onsubmit = e => {
+                e.preventDefault();
+                number = normalize($('phone').value).replace(/\s/g, '');
+                if (!/^09\d{9}$/.test(number)) {
+                    $('phoneError').textContent = 'شماره موبایل معتبر وارد کنید.';
+                    return;
+                }
+                $('phoneError').textContent = '';
+                $('sent').textContent = 'کد آزمایشی برای ' + number + ' : 123456';
+                step('otpStep');
+                clearDigits();
+                countdown();
+            };
+
+            $('otpForm').onsubmit = e => {
+                e.preventDefault();
+                if ([...$('digits').children].map(n => n.value).join('') === '123456') {
+                    clearInterval(timer);
+                    step('success');
+                } else {
+                    $('otpError').textContent = 'کد وارد شده صحیح نیست.';
+                }
+            };
+
+            $('resend').onclick = () => {
+                clearDigits();
+                countdown();
+            };
+
+            $('edit').onclick = () => {
+                clearInterval(timer);
+                step('phoneStep');
+                $('phone').focus();
+            };
+
+            $('restart').onclick = () => {
+                step('phoneStep');
+                $('phone').value = '';
+                $('phone').focus();
+            };
+        </script>
+    </body>
+</html>
