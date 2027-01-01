@@ -16,3 +16,8 @@ def version(request):
 def about(request):
     return HttpResponse('this is a about page',content_type="text/plain")
 
+
+def home_view(request):
+    return render(request,"home/home.html")
+def home2_view(request):
+    return render(request,"home/home2.html")

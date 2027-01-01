@@ -1,0 +1,161 @@
+{% extends "_base.html" %}
+{% block title %}سنورا | هر لحظه یک ریتم تازه{% endblock title %}
+{% block style %}
+{% endblock style %}
+{% block content %}
+    <main class="shell">
+        <header>
+            <a class="brand" href="#">◉ <span>سونورا</span></a>
+            <input class="search" id="search" type="search" placeholder="جستجوی موسیقی…" aria-label="جستجوی موسیقی">
+            <a class="pill" href="sonora-premium-280.html">ورود</a>
+        </header>
+        <nav aria-label="منوی اصلی">
+            <a href="#">خانه</a><a href="#popular">محبوب‌ها</a><a href="#genres">سبک‌ها</a><a href="#latest">تازه‌ها</a><a href="#artists">هنرمندان</a>
+        </nav>
+        <div class="hero">
+            <div>
+                <span class="eyebrow">SONORA / DISCOVER</span>
+                <h1>دنیا را با<br>ریتم خودت بشنو.</h1>
+                <p>کشف صداهای تازه، برای هر حال و هر لحظه.</p>
+                <button class="primary" id="discover">شروع شنیدن ◀</button>
+            </div>
+            <div class="disc" aria-hidden="true"></div>
+        </div>
+        <section id="popular">
+            <div class="section-head"><h2>محبوب‌ترین‌ها</h2><span>انتخاب سونورا</span></div>
+            <div class="grid" id="cards"></div>
+        </section>
+        <section id="genres">
+            <div class="section-head"><h2>حال و هوای تو</h2><span>کشف سبک‌ها</span></div>
+            <div class="genres">
+                <button class="genre" style="--c:#6740a2" data-genre="پاپ">پاپ</button>
+                <button class="genre" style="--c:#b34e75" data-genre="رپ">رپ</button>
+                <button class="genre" style="--c:#216d80" data-genre="آرامش">آرامش</button>
+                <button class="genre" style="--c:#93602b" data-genre="سنتی">سنتی</button>
+            </div>
+        </section>
+        <section id="latest">
+            <div class="section-head"><h2>تازه منتشر شده</h2><button class="pill" id="favorites">♡ علاقه‌مندی</button></div>
+            <div id="tracks"></div>
+            <p id="empty" hidden>آهنگی پیدا نشد.</p>
+        </section>
+        <section id="artists">
+            <div class="section-head"><h2>هنرمندان پیشنهادی</h2><span>کشف صداهای تازه</span></div>
+            <div class="grid" id="artistCards"></div>
+        </section>
+        <footer>سونورا — هر لحظه، یک ریتم تازه. محتوای نمایشی</footer>
+    </main>
+{% endblock  %}
+{% block js%}
+    <script>
+        // Sample catalog; replace with API data in production.
+        const songs = [
+            {title:'شب بنفش', artist:'آوین', genre:'پاپ', color:'#9860df', note:220},
+            {title:'نبض شهر', artist:'راد', genre:'رپ', color:'#cf527e', note:165},
+            {title:'آن سوی باران', artist:'نیلا', genre:'آرامش', color:'#2998a5', note:262},
+            {title:'کوچه‌های قدیمی', artist:'آوین', genre:'سنتی', color:'#bd8944', note:196},
+            {title:'مدار ماه', artist:'نیلا', genre:'پاپ', color:'#655acb', note:294},
+            {title:'بی‌انتها', artist:'راد', genre:'رپ', color:'#a65d88', note:147}
+        ];
+        const $ = id => document.getElementById(id);
+        let current = 0;
+        let playing = false;
+        let position = 0;
+        let genre = '';
+        let onlyFavorites = false;
+        let favorites = new Set();
+        try { favorites = new Set(JSON.parse(localStorage.getItem('sonora-likes') || '[]')); } catch (_) {}
+        let context, oscillator, gain;
+        // Original synthetic audio preview, not a recording of an existing song.
+        function stopAudio() {
+            if (oscillator) { oscillator.stop(); oscillator.disconnect(); oscillator = null; }
+        }
+        async function startAudio() {
+            const Audio = window.AudioContext || window.webkitAudioContext;
+            if (!Audio) return;
+            context ||= new Audio();
+            await context.resume();
+            if (!playing) return;
+            stopAudio();
+            oscillator = context.createOscillator();
+            gain = context.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.value = songs[current].note;
+            gain.gain.value = Number($('volume').value) / 100 * .07;
+            oscillator.connect(gain).connect(context.destination);
+            oscillator.start();
+        }
+        function updatePlayer() {
+            $('now').innerHTML = `${songs[current].title}<small>${songs[current].artist} · پیش‌نمایش</small>`;
+            $('play').textContent = playing ? 'Ⅱ' : '▶';
+            $('play').setAttribute('aria-label', playing ? 'توقف' : 'پخش');
+            $('seek').value = position;
+            $('elapsed').textContent = `0:${String(position).padStart(2,'0')}`;
+        }
+        function selectTrack(index) {
+            current = (index + songs.length) % songs.length;
+            position = 0;
+            playing = true;
+            updatePlayer();
+            startAudio().catch(() => { playing = false; updatePlayer(); });
+        }
+        function toggleLike(index) {
+            favorites.has(index) ? favorites.delete(index) : favorites.add(index);
+            try { localStorage.setItem('sonora-likes', JSON.stringify([...favorites])); } catch (_) {}
+            renderTracks();
+        }
+        function renderTracks() {
+            const query = $('search').value.trim().toLowerCase();
+            const matches = songs.map((song,index) => ({...song,index})).filter(song =>
+                (!genre || song.genre === genre) && (!onlyFavorites || favorites.has(song.index)) &&
+                `${song.title} ${song.artist} ${song.genre}`.toLowerCase().includes(query)
+            );
+            $('tracks').innerHTML = matches.map(song => `
+                <article class="track">
+                    <div class="mini" style="--c:${song.color}">♫</div>
+                    <div><strong>${song.title}</strong><small>${song.artist} · ${song.genre}</small></div>
+                    <button class="icon ${favorites.has(song.index) ? 'liked' : ''}" data-like="${song.index}" aria-label="علاقه‌مندی" aria-pressed="${favorites.has(song.index)}">${favorites.has(song.index) ? '♥' : '♡'}</button>
+                    <button class="icon" data-play="${song.index}" aria-label="پخش ${song.title}">▶</button>
+                </article>`).join('');
+            $('empty').hidden = matches.length > 0;
+        }
+        $('cards').innerHTML = songs.slice(0,3).map((song,index) => `
+            <article class="card"><div class="cover" style="--c:${song.color}"><button data-play="${index}" aria-label="پخش ${song.title}">▶</button></div><h3>${song.title}</h3><p>${song.artist}</p></article>`).join('');
+        $('artistCards').innerHTML = songs.slice(0,3).map(song => `
+            <article class="card"><div class="cover" style="--c:${song.color}"></div><h3>${song.artist}</h3><p>هنرمند پیشنهادی</p></article>`).join('');
+        document.addEventListener('click', event => {
+            const button = event.target.closest('button');
+            if (!button) return;
+            if (button.dataset.play !== undefined) selectTrack(Number(button.dataset.play));
+            if (button.dataset.like !== undefined) toggleLike(Number(button.dataset.like));
+            if (button.dataset.genre) {
+                genre = genre === button.dataset.genre ? '' : button.dataset.genre;
+                document.querySelectorAll('[data-genre]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.genre === genre)));
+                renderTracks();
+                $('latest').scrollIntoView();
+            }
+        });
+        $('search').addEventListener('input', () => { genre = ''; onlyFavorites = false; $('favorites').setAttribute('aria-pressed','false'); renderTracks(); });
+        $('favorites').addEventListener('click', () => { onlyFavorites = !onlyFavorites; $('favorites').setAttribute('aria-pressed',String(onlyFavorites)); renderTracks(); });
+        $('discover').addEventListener('click', () => selectTrack(0));
+        $('prev').addEventListener('click', () => selectTrack(current - 1));
+        $('next').addEventListener('click', () => selectTrack(current + 1));
+        $('play').addEventListener('click', () => {
+            playing = !playing;
+            if (playing) startAudio().catch(() => { playing = false; updatePlayer(); }); else stopAudio();
+            updatePlayer();
+        });
+        $('volume').addEventListener('input', () => { if (gain) gain.gain.value = Number($('volume').value) / 100 * .07; });
+        $('seek').addEventListener('input', () => { position = Number($('seek').value); updatePlayer(); });
+        setInterval(() => {
+            if (!playing) return;
+            position++;
+            if (position >= 30) { playing = false; position = 0; stopAudio(); }
+            else if (oscillator) oscillator.frequency.setTargetAtTime(songs[current].note * [1,1.25,1.5,1.25][position % 4],context.currentTime,.15);
+            updatePlayer();
+        },1000);
+        renderTracks();
+        updatePlayer();
+        
+    </script>
+{% endblock js %}
